@@ -1,19 +1,19 @@
 # Indonesian Fintech & E-Commerce Data Analytics Portfolio
 
-Production-grade analytics engineering, experimentation, risk modeling, and quantitative BI projects built around **Indonesian digital economy unit economics (IDR / Rp)**. Designed for Data Analyst, Analytics Engineer, and Product BI roles across Jakarta tech ecosystems (**Tokopedia, GoTo, Traveloka, Shopee, Telkomsel, Blibli**).
+Analytics engineering, experimentation, credit risk modeling, and quantitative BI projects built around **Indonesian digital economy unit economics (IDR / Rp)** for Data Analyst, Analytics Engineer, and Product BI roles across Jakarta tech companies (**Tokopedia, GoTo, Traveloka, Shopee, Telkomsel, Blibli**).
 
 ## Portfolio Status
 
-| # | Project | Focus Area | Core Stack | Status |
-|---|---|---|---|---|
-| 01 | [`01-ecommerce-retention-ab`](./01-ecommerce-retention-ab/) | E-Commerce Retention, Cohort Hygiene, RFM, Funnel Drop-Off & Cashback A/B Test ROI | DuckDB, SQL, Python, SciPy, Streamlit, Plotly, Pytest | In Progress |
-| 02 | `02-bnpl-credit-risk-engine` | BNPL Credit Risk Scoring, Vintage Delinquency & Expected Loss Modeling | Python, SQL, Scikit-Learn | Planned |
-| 03 | `03-idx-lq45-quant-tracker` | IDX LQ45 Quantitative Factor & Portfolio Risk Tracker | Python, Time-Series, Financial BI | Planned |
+| # | Project | Focus Area | Core Stack | Live Demo | Status |
+|---|---|---|---|---|---|
+| 01 | [`01-ecommerce-retention-ab`](./01-ecommerce-retention-ab/) | E-Commerce Retention, Cohort Hygiene, RFM, Funnel Drop-Off & Cashback A/B Test ROI | DuckDB, SQL, Python, SciPy, Streamlit, Plotly, Pytest | [Live App](https://thestardustman-id-ecommerce-retention-ab.streamlit.app/) | Complete |
+| 02 | `02-bnpl-credit-risk-engine` | BNPL Credit Risk Scoring, Vintage Delinquency & Expected Loss Modeling | Python, SQL, Scikit-Learn | - | Planned |
+| 03 | `03-idx-lq45-quant-tracker` | IDX LQ45 Quantitative Factor & Portfolio Risk Tracker | Python, Time-Series, Financial BI | - | Planned |
 
 ---
 
-## Architecture Principles
+## Engineering Conventions
 
-- **Modular Engineering:** Clean separation between SQL warehouse transformations (`sql/`), Python statistical/metrics engines (`src/`), automated tests (`tests/`), and interactive BI presentation (`app.py`).
-- **Indonesian Market Realism:** All GMV, AOV, promo subsidies, take rates, and ROI figures are modeled in **Indonesian Rupiah (IDR / Rp)** with Jabodetabek, Tier-1 Metro, and Tier-2 Regional segmentation.
-- **Zero-Friction Reproducibility:** Embedded DuckDB pipelines and pinned `requirements.txt` + `Dockerfile` setups requiring zero external cloud keys or remote servers.
+- **Modular Structure:** SQL warehouse transforms (`sql/`), Python statistical and metrics modules (`src/`), automated tests (`tests/`), and the BI layer (`app.py`) live in separate modules.
+- **Indonesian Market Economics:** GMV, AOV, promo subsidies, take rates, and ROI figures are denominated in **Indonesian Rupiah (IDR / Rp)** with Jabodetabek, Tier-1 Metro, and Tier-2 Regional segmentation.
+- **Local Reproducibility:** Embedded DuckDB pipelines, pinned `requirements.txt`, and `Dockerfile` configurations run locally with no external cloud keys or database servers.
