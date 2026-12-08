@@ -1,0 +1,304 @@
+{
+  "portfolio_overview": {
+    "unique_borrowers": 27500,
+    "clean_applications": 49760,
+    "avg_principal_idr": 5108386.254019293,
+    "total_principal_idr": 254193300000.0,
+    "overall_default_rate": 0.11368569131832798,
+    "repeat_application_share": 0.44734726688102894
+  },
+  "data_quality_audit": {
+    "raw_application_rows": 52246,
+    "duplicates_removed": 895,
+    "invalid_keys_or_dates_removed": 497,
+    "invalid_idr_removed": 497,
+    "invalid_ratios_removed": 597,
+    "clean_applications_retained": 49760,
+    "clean_retention_pct": 95.24
+  },
+  "split_stats": {
+    "train_cv_rows": 41698,
+    "oot_test_rows": 8062,
+    "train_cv_default_rate": 0.11240347258861336,
+    "oot_test_default_rate": 0.12031753907219052,
+    "oot_new_borrowers": 3800,
+    "oot_unseen_new_borrowers": 3800
+  },
+  "calibration_method": "isotonic",
+  "model_metrics": {
+    "Logistic Regression (Scorecard)": {
+      "train": {
+        "roc_auc": 0.8429283881298657,
+        "pr_auc": 0.5052205618044241,
+        "brier_score": 0.0747225165544797,
+        "ece": 0.002707487327003309,
+        "nll": 0.2583964779307476,
+        "mean_pred_pd": 0.11244809107625682,
+        "observed_default_rate": 0.11240347258861336
+      },
+      "oot_test": {
+        "roc_auc": 0.8445608817253067,
+        "pr_auc": 0.5335773928314599,
+        "brier_score": 0.07739630493560344,
+        "ece": 0.008744582501722645,
+        "nll": 0.26699133283188187,
+        "mean_pred_pd": 0.11373521871902142,
+        "observed_default_rate": 0.12031753907219052
+      }
+    },
+    "XGBoost (Uncalibrated)": {
+      "train": {
+        "roc_auc": 0.895419019148016,
+        "pr_auc": 0.6547387491447565,
+        "brier_score": 0.06193484902993732,
+        "ece": 0.01390252227127779,
+        "nll": 0.21778166202194038,
+        "mean_pred_pd": 0.11255449038016448,
+        "observed_default_rate": 0.11240347258861336
+      },
+      "oot_test": {
+        "roc_auc": 0.8552132212279263,
+        "pr_auc": 0.572725386784424,
+        "brier_score": 0.07366891506832807,
+        "ece": 0.009448756375106313,
+        "nll": 0.2568399632453366,
+        "mean_pred_pd": 0.11208875627513153,
+        "observed_default_rate": 0.12031753907219052
+      }
+    },
+    "XGBoost (Calibrated - Isotonic)": {
+      "train": {
+        "roc_auc": 0.8956931233004573,
+        "pr_auc": 0.6521032633011752,
+        "brier_score": 0.06215819435173239,
+        "ece": 0.01450473181947595,
+        "nll": 0.21776003418809597,
+        "mean_pred_pd": 0.11337719633721728,
+        "observed_default_rate": 0.11240347258861336
+      },
+      "oot_test": {
+        "roc_auc": 0.857467903431193,
+        "pr_auc": 0.5773037341865747,
+        "brier_score": 0.07333507938456983,
+        "ece": 0.008706520036434885,
+        "nll": 0.25516626779597706,
+        "mean_pred_pd": 0.11297283026387916,
+        "observed_default_rate": 0.12031753907219052
+      }
+    }
+  },
+  "optimal_economics": {
+    "optimal_threshold": 0.14,
+    "cap_satisfied": true,
+    "max_npl_cap": 0.08,
+    "optimal_row": {
+      "threshold": 0.14,
+      "approved_count": 6441.0,
+      "approval_rate": 0.79893326717936,
+      "approved_principal_idr": 33241700000.0,
+      "approved_defaults": 311.0,
+      "approved_npl_rate": 0.04828442788386896,
+      "gross_interest_revenue_idr": 4424532000.0,
+      "credit_loss_idr": 1179288000.0,
+      "expected_net_profit_idr": 3245244000.0,
+      "profit_per_approved_idr": 503841.6394969725,
+      "risk_adjusted_yield": 0.09762569303013985
+    },
+    "naive_50_row": {
+      "threshold": 0.5,
+      "approved_count": 7580.0,
+      "approval_rate": 0.940213346564128,
+      "approved_principal_idr": 39071400000.0,
+      "approved_defaults": 622.0,
+      "approved_npl_rate": 0.08205804749340369,
+      "gross_interest_revenue_idr": 5015773000.0,
+      "credit_loss_idr": 2336004000.0,
+      "expected_net_profit_idr": 2679769000.0,
+      "profit_per_approved_idr": 353531.53034300794,
+      "risk_adjusted_yield": 0.06858645966103083
+    },
+    "incremental_profit_vs_naive_idr": 565475000.0,
+    "npl_reduction_pp": 3.3773619609534724,
+    "breakeven_pd": 0.16279069767441862
+  },
+  "slice_audit": [
+    {
+      "slice_dimension": "city_tier",
+      "slice_value": "Tier-1 Metro",
+      "count": 2676,
+      "roc_auc": 0.8634530533061024,
+      "pr_auc": 0.5862033203306708,
+      "brier_score": 0.07438610828412381,
+      "ece": 0.016595497243724566,
+      "approval_rate": 0.8071748878923767,
+      "approved_npl_rate": 0.04861111111111111,
+      "mean_pred_pd": 0.11342151899064053,
+      "actual_default_rate": 0.12294469357249627,
+      "calibration_gap_pp": -0.952317458185574
+    },
+    {
+      "slice_dimension": "city_tier",
+      "slice_value": "Jabodetabek",
+      "count": 3376,
+      "roc_auc": 0.860433199532283,
+      "pr_auc": 0.5620243477374862,
+      "brier_score": 0.06362359473630613,
+      "ece": 0.007471686319513764,
+      "approval_rate": 0.8302725118483413,
+      "approved_npl_rate": 0.04138423118087763,
+      "mean_pred_pd": 0.09808161226593333,
+      "actual_default_rate": 0.10278436018957346,
+      "calibration_gap_pp": -0.470274792364013
+    },
+    {
+      "slice_dimension": "city_tier",
+      "slice_value": "Tier-2 & Regional",
+      "count": 2010,
+      "roc_auc": 0.8388238745381602,
+      "pr_auc": 0.5875359328458881,
+      "brier_score": 0.08824722805985924,
+      "ece": 0.02320640554475548,
+      "approval_rate": 0.7353233830845771,
+      "approved_npl_rate": 0.06089309878213803,
+      "mean_pred_pd": 0.13738679092470096,
+      "actual_default_rate": 0.14626865671641792,
+      "calibration_gap_pp": -0.8881865791716959
+    },
+    {
+      "slice_dimension": "income_bracket",
+      "slice_value": "< Rp 4,5 Jt",
+      "count": 2299,
+      "roc_auc": 0.8521097426429198,
+      "pr_auc": 0.6321539137601629,
+      "brier_score": 0.0913097543137085,
+      "ece": 0.02016316181987843,
+      "approval_rate": 0.7237929534580252,
+      "approved_npl_rate": 0.06370192307692307,
+      "mean_pred_pd": 0.14629583873279178,
+      "actual_default_rate": 0.16006959547629404,
+      "calibration_gap_pp": -1.3773756743502257
+    },
+    {
+      "slice_dimension": "income_bracket",
+      "slice_value": "Rp 4,5-8 Jt",
+      "count": 2947,
+      "roc_auc": 0.8527460837059883,
+      "pr_auc": 0.5663616037219334,
+      "brier_score": 0.07683736290684302,
+      "ece": 0.014318582906834212,
+      "approval_rate": 0.7991177468612148,
+      "approved_npl_rate": 0.048407643312101914,
+      "mean_pred_pd": 0.11575086046806234,
+      "actual_default_rate": 0.12521208008143875,
+      "calibration_gap_pp": -0.9461219613376413
+    },
+    {
+      "slice_dimension": "income_bracket",
+      "slice_value": "Rp 8-15 Jt",
+      "count": 1983,
+      "roc_auc": 0.8526060270664588,
+      "pr_auc": 0.5238232908575431,
+      "brier_score": 0.05821578830142501,
+      "ece": 0.008869980830246425,
+      "approval_rate": 0.8497226424609178,
+      "approved_npl_rate": 0.040356083086053415,
+      "mean_pred_pd": 0.08902925694670945,
+      "actual_default_rate": 0.08875441250630359,
+      "calibration_gap_pp": 0.027484444040586087
+    },
+    {
+      "slice_dimension": "income_bracket",
+      "slice_value": "> Rp 15 Jt",
+      "count": 833,
+      "roc_auc": 0.8464573159703381,
+      "pr_auc": 0.4660781463926194,
+      "brier_score": 0.047328533184866586,
+      "ece": 0.008762274091684284,
+      "approval_rate": 0.8847539015606243,
+      "approved_npl_rate": 0.031207598371777476,
+      "mean_pred_pd": 0.06817529653781626,
+      "actual_default_rate": 0.06842737094837935,
+      "calibration_gap_pp": -0.025207441056308844
+    },
+    {
+      "slice_dimension": "new_vs_repeat_borrower",
+      "slice_value": "Repeat Borrower",
+      "count": 4262,
+      "roc_auc": 0.8717088791818988,
+      "pr_auc": 0.5992913113783335,
+      "brier_score": 0.07313087466101577,
+      "ece": 0.013965076051880252,
+      "approval_rate": 0.8024401689347724,
+      "approved_npl_rate": 0.04766081871345029,
+      "mean_pred_pd": 0.11315257507672936,
+      "actual_default_rate": 0.12341623650868137,
+      "calibration_gap_pp": -1.026366143195201
+    },
+    {
+      "slice_dimension": "new_vs_repeat_borrower",
+      "slice_value": "New Borrower",
+      "count": 3800,
+      "roc_auc": 0.8398300341461844,
+      "pr_auc": 0.5526737938019733,
+      "brier_score": 0.07356411110346123,
+      "ece": 0.007534590505743066,
+      "approval_rate": 0.795,
+      "approved_npl_rate": 0.04899040052962595,
+      "mean_pred_pd": 0.11277123226588771,
+      "actual_default_rate": 0.1168421052631579,
+      "calibration_gap_pp": -0.4070872997270186
+    }
+  ],
+  "global_shap_top10": [
+    {
+      "feature": "slik_kol_status",
+      "label": "SLIK Collectibility (Kol 1-5)",
+      "mean_abs_shap": 0.4990784525871277
+    },
+    {
+      "feature": "dti_ratio",
+      "label": "Debt-to-Income (DTI) Ratio",
+      "mean_abs_shap": 0.38825511932373047
+    },
+    {
+      "feature": "bnpl_utilization",
+      "label": "BNPL Limit Utilization",
+      "mean_abs_shap": 0.35367870330810547
+    },
+    {
+      "feature": "employment_type",
+      "label": "Employment Type",
+      "mean_abs_shap": 0.34411466121673584
+    },
+    {
+      "feature": "payday_repayment_alignment",
+      "label": "Payday Repayment Alignment",
+      "mean_abs_shap": 0.32474881410598755
+    },
+    {
+      "feature": "monthly_income_idr",
+      "label": "Monthly Income (IDR)",
+      "mean_abs_shap": 0.17521704733371735
+    },
+    {
+      "feature": "active_fintech_loans",
+      "label": "Active Fintech Loans Count",
+      "mean_abs_shap": 0.13981863856315613
+    },
+    {
+      "feature": "bureau_inquiries_90d",
+      "label": "90-Day Credit Inquiries",
+      "mean_abs_shap": 0.1297866553068161
+    },
+    {
+      "feature": "installment_to_income_ratio",
+      "label": "Installment-to-Income Ratio",
+      "mean_abs_shap": 0.11467188596725464
+    },
+    {
+      "feature": "tenor_months",
+      "label": "Loan Tenor (Months)",
+      "mean_abs_shap": 0.10122513771057129
+    }
+  ]
+}
