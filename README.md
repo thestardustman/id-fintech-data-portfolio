@@ -8,7 +8,7 @@ Analytics engineering, experimentation, credit risk modeling, and quantitative B
 |---|---|---|---|---|---|
 | 01 | [`01-ecommerce-retention-ab`](./01-ecommerce-retention-ab/) | E-Commerce Retention, Cohort Hygiene, RFM, Funnel Drop-Off & Cashback A/B Test ROI | DuckDB, SQL, Python, SciPy, Streamlit, Plotly, Pytest | [Live App](https://thestardustman-id-ecommerce-retention-ab.streamlit.app/) | Complete |
 | 02 | [`02-bnpl-credit-risk-engine`](./02-bnpl-credit-risk-engine/) | BNPL Credit Risk Scoring, Point-in-Time Features, Probability Calibration & Rupiah Profit Optimization | DuckDB, SQL, Pydantic, Pandera, XGBoost, SHAP, Scikit-Learn, Plotly, Pytest, Hypothesis | [Live Report](https://thestardustman.github.io/id-fintech-data-portfolio/02-bnpl-credit-risk-engine/) | Complete |
-| 03 | `03-idx-lq45-quant-tracker` | IDX LQ45 Quantitative Factor & Portfolio Risk Tracker | Python, Time-Series, Financial BI | - | Planned |
+| 03 | [`03-idx-lq45-quant-tracker`](./03-idx-lq45-quant-tracker/) | IDX LQ45 Quantitative Factor Research, Point-in-Time DuckDB Warehouse & Portfolio Risk Engine | DuckDB, SQL, Python, Pydantic, Pandera, Plotly, Matplotlib, Pytest | [Live Tearsheet](https://thestardustman.github.io/id-fintech-data-portfolio/03-idx-lq45-quant-tracker/) | Complete |
 
 ---
 
