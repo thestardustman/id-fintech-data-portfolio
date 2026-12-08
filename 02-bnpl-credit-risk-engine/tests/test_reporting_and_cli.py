@@ -26,13 +26,17 @@ def test_streamlit_layer_removed() -> None:
 def test_html_report_and_static_pngs_generated() -> None:
     assert DEFAULT_HTML_REPORT_PATH.exists(), "Missing docs/02-bnpl-credit-risk-engine/index.html"
     html_text = DEFAULT_HTML_REPORT_PATH.read_text(encoding="utf-8")
-    assert "plotly" in html_text.lower()
+    html_lower = html_text.lower()
+    assert "plotly" in html_lower
+    assert "#f0efea" in html_lower
+    assert "ibm plex sans" in html_lower
+    assert "ibm plex mono" in html_lower
     assert "Rupiah Profit Curve" in html_text
     assert "Calibration Reliability" in html_text
     assert "Subgroup Slice Audit" in html_text
-    assert "APPROVE" in html_text
-    assert "MANUAL REVIEW" in html_text
-    assert "REJECT" in html_text
+    assert "approve" in html_lower
+    assert "manual review" in html_lower
+    assert "reject" in html_lower
 
     expected_pngs = (
         "profit_npl_curve.png",

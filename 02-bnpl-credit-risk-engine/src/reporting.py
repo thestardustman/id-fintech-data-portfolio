@@ -29,6 +29,26 @@ REPO_ROOT = PROJECT_DIR.parent
 DEFAULT_HTML_REPORT_PATH = REPO_ROOT / "docs" / "02-bnpl-credit-risk-engine" / "index.html"
 DEFAULT_ASSETS_DIR = PROJECT_DIR / "assets"
 
+# Swiss editorial / technical paper palette
+BG_PAPER = "#F0EFEA"
+SURFACE = "#FAF9F6"
+RULE = "#D4D1C8"
+RULE_DARK = "#C4C0B6"
+GRID = "#E6E3DC"
+INK = "#1A1B1E"
+MUTED = "#52525B"
+STONE = "#8B8880"
+PINE = "#2D5A4C"
+OXIDE = "#9E3A33"
+OCHRE = "#9A6B2F"
+STEEL = "#3B5B78"
+
+VERDICT_DISPLAY = {
+    "APPROVE": "Approve",
+    "MANUAL REVIEW": "Manual Review",
+    "REJECT": "Reject",
+}
+
 SAMPLE_APPLICANTS: Dict[str, Dict[str, Any]] = {
     "prime": {
         "title": "Prime Jabodetabek Salaried",
@@ -61,8 +81,8 @@ SAMPLE_APPLICANTS: Dict[str, Dict[str, Any]] = {
         "loan_purpose": "Working Capital Micro",
         "principal_idr": 6_500_000.0,
         "tenor_months": 9,
-        "dti_ratio": 0.39,
-        "bnpl_utilization": 0.58,
+        "dti_ratio": 0.41,
+        "bnpl_utilization": 0.60,
         "slik_kol_status": 1,
         "active_fintech_loans": 2,
         "bureau_inquiries_90d": 2,
@@ -189,30 +209,30 @@ def score_sample_dossiers(
 
 def _style_plotly(fig: go.Figure, height: int = 360) -> go.Figure:
     fig.update_layout(
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
-        font=dict(color="#0F172A", family="Inter, system-ui, -apple-system, sans-serif", size=12),
+        paper_bgcolor=SURFACE,
+        plot_bgcolor=SURFACE,
+        font=dict(color=INK, family="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif", size=12),
         height=height,
         margin=dict(l=54, r=28, t=46, b=46),
         legend=dict(
-            bgcolor="rgba(255,255,255,0.92)",
-            bordercolor="#E2E8F0",
+            bgcolor="rgba(250, 249, 246, 0.94)",
+            bordercolor=RULE,
             borderwidth=1,
-            font=dict(color="#0F172A", size=11),
+            font=dict(color=INK, size=11),
         ),
     )
     fig.update_xaxes(
-        gridcolor="#E2E8F0",
-        zerolinecolor="#CBD5E1",
-        tickfont=dict(color="#334155"),
-        title_font=dict(color="#0F172A"),
+        gridcolor=GRID,
+        zerolinecolor=RULE_DARK,
+        tickfont=dict(color=MUTED, family="'IBM Plex Mono', monospace", size=11),
+        title_font=dict(color=INK, family="'IBM Plex Sans', sans-serif"),
         automargin=True,
     )
     fig.update_yaxes(
-        gridcolor="#E2E8F0",
-        zerolinecolor="#CBD5E1",
-        tickfont=dict(color="#334155"),
-        title_font=dict(color="#0F172A"),
+        gridcolor=GRID,
+        zerolinecolor=RULE_DARK,
+        tickfont=dict(color=MUTED, family="'IBM Plex Mono', monospace", size=11),
+        title_font=dict(color=INK, family="'IBM Plex Sans', sans-serif"),
         automargin=True,
     )
     return fig
@@ -238,26 +258,26 @@ def _build_plotly_divs(
             y=curve_df["expected_net_profit_idr"] / 1e9,
             mode="lines",
             name="Expected Net Profit (Rp M)",
-            line=dict(color="#0F172A", width=3),
+            line=dict(color=INK, width=2.8),
             hovertemplate="PD Cutoff: %{x:.2f}<br>Net Profit: Rp %{y:.2f} M<extra></extra>",
         )
     )
-    fig_profit.add_hline(y=0.0, line_dash="dot", line_color="#94A3B8")
+    fig_profit.add_hline(y=0.0, line_dash="dot", line_color=STONE)
     fig_profit.add_vline(
         x=opt_t,
         line_dash="dash",
-        line_color="#059669",
+        line_color=PINE,
         annotation_text=f"Opt t*={opt_t:.2f}",
         annotation_position="top left",
-        annotation_font=dict(color="#059669", size=11),
+        annotation_font=dict(color=PINE, size=11, family="'IBM Plex Mono', monospace"),
     )
     fig_profit.add_vline(
         x=0.50,
         line_dash="dash",
-        line_color="#DC2626",
+        line_color=OXIDE,
         annotation_text="Naive 0.50",
         annotation_position="top right",
-        annotation_font=dict(color="#DC2626", size=11),
+        annotation_font=dict(color=OXIDE, size=11, family="'IBM Plex Mono', monospace"),
     )
     fig_profit.add_trace(
         go.Scatter(
@@ -265,7 +285,7 @@ def _build_plotly_divs(
             y=[opt_profit_m],
             mode="markers",
             name=f"Policy Optimum (t*={opt_t:.2f})",
-            marker=dict(color="#059669", size=10, line=dict(color="#FFFFFF", width=2)),
+            marker=dict(color=PINE, size=9, line=dict(color=SURFACE, width=2)),
         )
     )
     fig_profit.update_layout(
@@ -282,7 +302,7 @@ def _build_plotly_divs(
             x=curve_df["threshold"],
             y=curve_df["approval_rate"] * 100.0,
             name="Approval Rate (%)",
-            line=dict(color="#2563EB", width=2.5),
+            line=dict(color=STEEL, width=2.4),
             hovertemplate="Cutoff %{x:.2f}<br>Approval: %{y:.1f}%<extra></extra>",
         ),
         secondary_y=False,
@@ -292,12 +312,12 @@ def _build_plotly_divs(
             x=curve_df["threshold"],
             y=curve_df["approved_npl_rate"] * 100.0,
             name="Approved 90+ DPD (%)",
-            line=dict(color="#DC2626", width=2.5),
+            line=dict(color=OXIDE, width=2.4),
             hovertemplate="Cutoff %{x:.2f}<br>Approved NPL: %{y:.2f}%<extra></extra>",
         ),
         secondary_y=True,
     )
-    fig_tradeoff.add_hline(y=max_npl_pct, line_dash="dot", line_color="#D97706", secondary_y=True)
+    fig_tradeoff.add_hline(y=max_npl_pct, line_dash="dot", line_color=OCHRE, secondary_y=True)
     fig_tradeoff.add_annotation(
         x=0.14,
         y=max_npl_pct,
@@ -306,7 +326,7 @@ def _build_plotly_divs(
         text=f"NPL Cap ({max_npl_pct:.1f}%)",
         showarrow=False,
         yshift=10,
-        font=dict(color="#D97706", size=11),
+        font=dict(color=OCHRE, size=11, family="'IBM Plex Mono', monospace"),
     )
     fig_tradeoff.update_layout(title="Approval Rate vs. Approved 90+ DPD Trade-Off")
     fig_tradeoff.update_xaxes(title_text="PD Approval Cutoff (t)")
@@ -318,7 +338,7 @@ def _build_plotly_divs(
     vdf = vintage_df.copy()
     vdf["month_str"] = pd.to_datetime(vdf["origination_month"]).dt.strftime("%Y-%m")
     fig_vintage = make_subplots(specs=[[{"secondary_y": True}]])
-    bar_colors = ["#94A3B8" if s == "TRAIN_CV" else "#0F172A" for s in vdf["split_cohort"]]
+    bar_colors = [STONE if s == "TRAIN_CV" else INK for s in vdf["split_cohort"]]
     fig_vintage.add_trace(
         go.Bar(
             x=vdf["month_str"],
@@ -334,7 +354,7 @@ def _build_plotly_divs(
             y=vdf["default_rate"] * 100.0,
             name="Observed 90+ DPD (%)",
             mode="lines+markers",
-            line=dict(color="#DC2626", width=2.5),
+            line=dict(color=OXIDE, width=2.4),
             marker=dict(size=6),
         ),
         secondary_y=True,
@@ -349,9 +369,9 @@ def _build_plotly_divs(
 
     # 4. Calibration Reliability Curve
     palette = {
-        "Logistic Regression": "#64748B",
-        "XGBoost (Uncalibrated)": "#DC2626",
-        "XGBoost (Calibrated)": "#059669",
+        "Logistic Regression": STONE,
+        "XGBoost (Uncalibrated)": OXIDE,
+        "XGBoost (Calibrated)": PINE,
     }
     fig_rel = go.Figure()
     fig_rel.add_trace(
@@ -360,7 +380,7 @@ def _build_plotly_divs(
             y=[0, 1],
             mode="lines",
             name="Perfect Calibration (y = x)",
-            line=dict(color="#94A3B8", dash="dash", width=1.5),
+            line=dict(color=RULE_DARK, dash="dash", width=1.4),
         )
     )
     for name, rel_df in artifacts["reliability_curves"].items():
@@ -370,16 +390,18 @@ def _build_plotly_divs(
                 y=rel_df["observed_default_rate"],
                 mode="lines+markers",
                 name=name,
-                line=dict(color=palette.get(name, "#0F172A"), width=2.5),
-                marker=dict(size=7),
+                line=dict(color=palette.get(name, INK), width=2.4),
+                marker=dict(size=6.5),
             )
         )
     fig_rel.update_layout(
         title="OOT Calibration Reliability Curve (10 Bins)",
         xaxis_title="Mean Predicted PD",
         yaxis_title="Observed 90+ DPD Rate",
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
     )
-    _style_plotly(fig_rel, height=360)
+    _style_plotly(fig_rel, height=390)
+    fig_rel.update_layout(margin=dict(l=54, r=20, t=46, b=82))
 
     # 5. ROC Curve
     fig_roc = go.Figure()
@@ -389,7 +411,7 @@ def _build_plotly_divs(
             y=[0, 1],
             mode="lines",
             name="Random Baseline",
-            line=dict(color="#94A3B8", dash="dash", width=1.5),
+            line=dict(color=RULE_DARK, dash="dash", width=1.4),
         )
     )
     for name, cdata in artifacts["discrimination_curves"].items():
@@ -399,15 +421,17 @@ def _build_plotly_divs(
                 y=cdata["tpr"],
                 mode="lines",
                 name=name,
-                line=dict(color=palette.get(name, "#0F172A"), width=2.5),
+                line=dict(color=palette.get(name, INK), width=2.4),
             )
         )
     fig_roc.update_layout(
         title="OOT ROC Discrimination Curve",
         xaxis_title="False Positive Rate",
         yaxis_title="True Positive Rate",
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
     )
-    _style_plotly(fig_roc, height=360)
+    _style_plotly(fig_roc, height=390)
+    fig_roc.update_layout(margin=dict(l=54, r=20, t=46, b=82))
 
     # 6. Precision-Recall Curve
     fig_pr = go.Figure()
@@ -418,15 +442,17 @@ def _build_plotly_divs(
                 y=cdata["precision"],
                 mode="lines",
                 name=name,
-                line=dict(color=palette.get(name, "#0F172A"), width=2.5),
+                line=dict(color=palette.get(name, INK), width=2.4),
             )
         )
     fig_pr.update_layout(
         title="OOT Precision-Recall Curve",
         xaxis_title="Recall",
         yaxis_title="Precision",
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
     )
-    _style_plotly(fig_pr, height=360)
+    _style_plotly(fig_pr, height=390)
+    fig_pr.update_layout(margin=dict(l=54, r=20, t=46, b=82))
 
     # 7. Slice audit bar charts (one per slice dimension)
     slice_df = artifacts["slice_audit_df"]
@@ -439,7 +465,7 @@ def _build_plotly_divs(
                 x=sub["slice_value"],
                 y=sub["mean_pred_pd"] * 100.0,
                 name="Predicted Mean PD (%)",
-                marker_color="#0F172A",
+                marker_color=INK,
             )
         )
         fig_s.add_trace(
@@ -447,7 +473,7 @@ def _build_plotly_divs(
                 x=sub["slice_value"],
                 y=sub["actual_default_rate"] * 100.0,
                 name="Observed 90+ DPD (%)",
-                marker_color="#059669",
+                marker_color=PINE,
             )
         )
         fig_s.update_layout(
@@ -471,9 +497,10 @@ def _build_plotly_divs(
             x=top_shap["mean_abs_shap"],
             y=top_shap["label"],
             orientation="h",
-            marker_color="#0F172A",
+            marker_color=INK,
             text=[f"{v:.3f}" for v in top_shap["mean_abs_shap"]],
             textposition="outside",
+            outsidetextfont=dict(color=INK, family="'IBM Plex Mono', monospace", size=11),
             cliponaxis=False,
         )
     )
@@ -490,7 +517,7 @@ def _build_plotly_divs(
     dossier_divs: Dict[str, str] = {}
     for d in dossiers:
         rdf = pd.DataFrame(d["reasons"]).iloc[::-1]
-        colors = ["#DC2626" if v > 0 else "#059669" for v in rdf["shap_log_odds"]]
+        colors = [OXIDE if v > 0 else PINE for v in rdf["shap_log_odds"]]
         max_abs = max(float(rdf["shap_log_odds"].abs().max()), 0.25)
         fig_d = go.Figure(
             go.Bar(
@@ -500,20 +527,24 @@ def _build_plotly_divs(
                 marker_color=colors,
                 text=[f"{v:+.2f}" for v in rdf["shap_log_odds"]],
                 textposition="auto",
-                insidetextfont=dict(color="#FFFFFF", size=10),
-                outsidetextfont=dict(color="#0F172A", size=10),
+                insidetextfont=dict(color=SURFACE, family="'IBM Plex Mono', monospace", size=10),
+                outsidetextfont=dict(color=INK, family="'IBM Plex Mono', monospace", size=10),
                 cliponaxis=False,
                 hovertext=rdf["reason_text"],
             )
         )
-        fig_d.add_vline(x=0.0, line_color="#64748B", line_width=1)
+        fig_d.add_vline(x=0.0, line_color=MUTED, line_width=1)
         fig_d.update_layout(
             title=dict(text=f"SHAP Impact — {d['title']}", font=dict(size=13)),
             xaxis_title="SHAP Log-Odds Impact",
             yaxis_title="",
         )
+        min_v = float(rdf["shap_log_odds"].min())
+        max_v = float(rdf["shap_log_odds"].max())
+        left_lim = min(min_v * 1.22, -max_abs * 0.25)
+        right_lim = max(max_v * 1.28, max_abs * 0.20)
         _style_plotly(fig_d, height=280)
-        fig_d.update_xaxes(range=[-max_abs * 1.55, max_abs * 1.42])
+        fig_d.update_xaxes(range=[left_lim, right_lim])
         dossier_divs[f"dossier_{d['key']}"] = fig_d.to_html(
             full_html=False,
             include_plotlyjs=False,
@@ -669,6 +700,7 @@ def generate_html_report(
             "MANUAL REVIEW": "pill-review",
             "REJECT": "pill-reject",
         }[d["verdict"]]
+        verdict_label = VERDICT_DISPLAY[d["verdict"]]
         reason_items = []
         for item in d["reasons"]:
             arrow = "&#9650;" if item["shap_log_odds"] > 0 else "&#9660;"
@@ -684,18 +716,18 @@ def generate_html_report(
                     <div>
                         <div class="dossier-title">{html.escape(d['title'])}</div>
                         <div class="dossier-meta">
-                            {html.escape(f['city_tier'])} | {html.escape(f['employment_type'])} |
-                            Principal {format_idr(f['principal_idr'])} ({f['tenor_months']} mo) |
-                            DTI {f['dti_ratio'] * 100:.0f}% | Util {f['bnpl_utilization'] * 100:.0f}% | SLIK Kol-{f['slik_kol_status']}
+                            {html.escape(f['city_tier'])} · {html.escape(f['employment_type'])} ·
+                            Principal <span class="mono">{format_idr(f['principal_idr'])}</span> (<span class="mono">{f['tenor_months']} mo</span>) ·
+                            DTI <span class="mono">{f['dti_ratio'] * 100:.0f}%</span> · Util <span class="mono">{f['bnpl_utilization'] * 100:.0f}%</span> · SLIK <span class="mono">Kol-{f['slik_kol_status']}</span>
                         </div>
                     </div>
-                    <span class="verdict-pill {pill_cls}">{d['verdict']}</span>
+                    <span class="verdict-pill {pill_cls}">{verdict_label}</span>
                 </div>
                 <div class="dossier-metrics">
-                    <div><span>Calibrated PD</span><strong>{d['pd_score'] * 100:.2f}%</strong></div>
-                    <div><span>Policy Cutoff</span><strong>{d['cutoff'] * 100:.1f}%</strong></div>
-                    <div><span>Margin to Cutoff</span><strong>{d['margin_to_cutoff'] * 100:+.2f} pp</strong></div>
-                    <div><span>Expected Loan P&amp;L</span><strong>{format_idr(d['expected_pnl_idr'])}</strong></div>
+                    <div><span>Calibrated PD</span><strong class="mono">{d['pd_score'] * 100:.2f}%</strong></div>
+                    <div><span>Policy Cutoff</span><strong class="mono">{d['cutoff'] * 100:.1f}%</strong></div>
+                    <div><span>Margin to Cutoff</span><strong class="mono">{d['margin_to_cutoff'] * 100:+.2f} pp</strong></div>
+                    <div><span>Expected Loan P&amp;L</span><strong class="mono">{format_idr(d['expected_pnl_idr'])}</strong></div>
                 </div>
                 {divs[f"dossier_{d['key']}"]}
                 <div class="reasons-block">
@@ -725,37 +757,49 @@ def generate_html_report(
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Indonesian BNPL Credit Risk &amp; Rupiah Profit Validation Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {{
-    --bg: #F8FAFC;
-    --surface: #FFFFFF;
-    --border: #E2E8F0;
-    --text: #0F172A;
-    --muted: #64748B;
-    --accent: #059669;
-    --warn: #D97706;
-    --danger: #DC2626;
+    --bg: {BG_PAPER};
+    --surface: {SURFACE};
+    --border: {RULE};
+    --border-strong: {INK};
+    --grid: {GRID};
+    --text: {INK};
+    --muted: {MUTED};
+    --accent: {PINE};
+    --warn: {OCHRE};
+    --danger: {OXIDE};
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }}
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.45;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .mono, code {{
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }}
   .topnav {{
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(240, 239, 234, 0.96);
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(6px);
   }}
   .topnav-inner {{
     max-width: 1280px;
     margin: 0 auto;
-    padding: 0.7rem 1.25rem;
+    padding: 0.72rem 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -763,44 +807,49 @@ def generate_html_report(
     flex-wrap: wrap;
   }}
   .brand {{
-    font-weight: 700;
-    font-size: 0.92rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.84rem;
     letter-spacing: -0.01em;
+    color: var(--text);
   }}
   .navlinks {{
     display: flex;
-    gap: 1rem;
+    gap: 1.1rem;
     flex-wrap: wrap;
     font-size: 0.82rem;
   }}
   .navlinks a {{
-    color: #334155;
+    color: var(--muted);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 500;
   }}
-  .navlinks a:hover {{ color: var(--text); }}
+  .navlinks a:hover {{ color: var(--text); text-decoration: underline; text-underline-offset: 4px; }}
   .container {{
     max-width: 1280px;
     margin: 0 auto;
-    padding: 1.5rem 1.25rem 3rem 1.25rem;
+    padding: 1.65rem 1.25rem 3.25rem 1.25rem;
   }}
   h1 {{
     margin: 0 0 0.35rem 0;
-    font-size: 1.75rem;
-    letter-spacing: -0.02em;
+    font-size: 1.72rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
   }}
   .subtitle {{
-    color: #475569;
-    font-size: 0.95rem;
-    margin-bottom: 1rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin-bottom: 1.1rem;
+    max-width: 960px;
   }}
   .decision-banner {{
     background: var(--surface);
-    border: 1px solid #CBD5E1;
-    border-left: 5px solid var(--accent);
-    border-radius: 8px;
-    padding: 0.95rem 1.15rem;
-    margin-bottom: 1.15rem;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 2px;
+    padding: 0.9rem 1.15rem;
+    margin-bottom: 1.05rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -810,60 +859,90 @@ def generate_html_report(
   }}
   .verdict-pill {{
     display: inline-block;
-    padding: 0.3rem 0.7rem;
-    border-radius: 4px;
-    color: #FFFFFF;
-    font-size: 0.76rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    padding: 0.22rem 0.58rem;
+    border-radius: 2px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     white-space: nowrap;
   }}
-  .pill-approve {{ background: var(--accent); }}
-  .pill-review {{ background: var(--warn); }}
-  .pill-reject {{ background: var(--danger); }}
-  .kpi-grid {{
+  .pill-approve {{
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    background: rgba(45, 90, 76, 0.06);
+  }}
+  .pill-review {{
+    color: var(--warn);
+    border: 1px solid var(--warn);
+    background: rgba(154, 107, 47, 0.06);
+  }}
+  .pill-reject {{
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    background: rgba(158, 58, 51, 0.06);
+  }}
+  .kpi-strip {{
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin-bottom: 1.6rem;
+    background: var(--surface);
+    border-top: 1.5px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    margin-bottom: 1.8rem;
+  }}
+  .kpi-cell {{
+    padding: 0.9rem 1rem;
+    border-right: 1px solid var(--border);
+  }}
+  .kpi-cell:last-child {{
+    border-right: none;
   }}
   .card {{
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 0.95rem 1.05rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: none;
+    min-width: 0;
+    overflow: hidden;
   }}
   .kpi-label {{
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--muted);
     margin-bottom: 0.28rem;
   }}
   .kpi-value {{
-    font-size: 1.45rem;
-    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 1.38rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
+    color: var(--text);
   }}
   .kpi-sub {{
-    font-size: 0.78rem;
-    color: #475569;
-    margin-top: 0.25rem;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 0.28rem;
     font-variant-numeric: tabular-nums;
   }}
   section {{
-    margin-top: 2rem;
+    margin-top: 2.15rem;
   }}
   h2 {{
-    font-size: 1.2rem;
-    margin: 0 0 0.25rem 0;
-    letter-spacing: -0.01em;
+    font-size: 1.16rem;
+    font-weight: 700;
+    margin: 0 0 0.22rem 0;
+    letter-spacing: -0.015em;
   }}
   .section-desc {{
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     color: var(--muted);
     margin-bottom: 0.85rem;
   }}
@@ -887,56 +966,77 @@ def generate_html_report(
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
+    border-top: 1.5px solid var(--border-strong);
+    border-bottom: 1.5px solid var(--border-strong);
   }}
   th, td {{
-    padding: 0.52rem 0.6rem;
-    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0.58rem;
+    border-bottom: 1px solid var(--grid);
     text-align: left;
   }}
   th {{
-    font-size: 0.74rem;
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #475569;
-    background: #F8FAFC;
+    color: var(--muted);
+    background: transparent;
+    border-bottom: 1px solid var(--border-strong);
   }}
-  td.num, th.num {{ text-align: right; }}
+  td.num {{
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }}
+  th.num {{ text-align: right; }}
   tr.highlight-row {{
-    background: #ECFDF5;
+    background: #EAE6DC;
     font-weight: 600;
   }}
   .tab-bar {{
     display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
+    gap: 1.25rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
   }}
   .tab-btn {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.45rem 0.85rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.45rem 0.15rem;
+    margin-bottom: -1px;
+    font-family: var(--font-sans);
     font-size: 0.84rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--muted);
     cursor: pointer;
   }}
+  .tab-btn:hover {{ color: var(--text); }}
   .tab-btn.active {{
-    background: var(--text);
-    color: #FFFFFF;
-    border-color: var(--text);
+    color: var(--text);
+    border-bottom-color: var(--border-strong);
   }}
   .slice-panel table {{
-    font-size: 0.78rem;
+    font-size: 0.77rem;
   }}
   .slice-panel th, .slice-panel td {{
-    padding: 0.45rem 0.42rem;
+    padding: 0.44rem 0.4rem;
     white-space: nowrap;
   }}
-  .slice-panel {{ display: none; }}
-  .slice-panel.active {{ display: block; }}
+  .slice-panel {{
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+  }}
+  .slice-panel.active {{
+    visibility: visible;
+    height: auto;
+    overflow: visible;
+  }}
   .dossier-head {{
     display: flex;
     justify-content: space-between;
@@ -944,24 +1044,37 @@ def generate_html_report(
     gap: 0.6rem;
     margin-bottom: 0.65rem;
   }}
-  .dossier-title {{ font-weight: 700; font-size: 0.98rem; }}
-  .dossier-meta {{ font-size: 0.76rem; color: #475569; margin-top: 0.15rem; }}
+  .dossier-title {{ font-weight: 700; font-size: 0.96rem; }}
+  .dossier-meta {{ font-size: 0.75rem; color: var(--muted); margin-top: 0.18rem; }}
   .dossier-metrics {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.45rem;
-    background: #F8FAFC;
+    background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 2px;
     padding: 0.55rem 0.7rem;
     margin-bottom: 0.65rem;
     font-variant-numeric: tabular-nums;
   }}
-  .dossier-metrics span {{ display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }}
-  .dossier-metrics strong {{ font-size: 0.92rem; }}
+  .dossier-metrics span {{
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+  }}
+  .dossier-metrics strong {{ font-size: 0.9rem; font-family: var(--font-mono); }}
   .reasons-block {{ margin-top: 0.35rem; }}
-  .reasons-title {{ font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #475569; margin-bottom: 0.35rem; }}
-  .reasons-list {{ margin: 0; padding-left: 1rem; font-size: 0.79rem; color: #1E293B; }}
+  .reasons-title {{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }}
+  .reasons-list {{ margin: 0; padding-left: 1rem; font-size: 0.78rem; color: var(--text); }}
   .reasons-list li {{ margin-bottom: 0.25rem; }}
   .risk-up {{ color: var(--danger); font-weight: 600; }}
   .risk-down {{ color: var(--accent); font-weight: 600; }}
@@ -969,11 +1082,12 @@ def generate_html_report(
     margin-top: 2.5rem;
     padding-top: 1rem;
     border-top: 1px solid var(--border);
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     color: var(--muted);
   }}
   @media (max-width: 1080px) {{
-    .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+    .kpi-strip {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+    .kpi-cell {{ border-bottom: 1px solid var(--border); }}
     .grid-2, .grid-2-slice, .grid-3 {{ grid-template-columns: 1fr; }}
   }}
 </style>
@@ -981,7 +1095,7 @@ def generate_html_report(
 <body>
 <nav class="topnav">
   <div class="topnav-inner">
-    <div class="brand">02 | Indonesian BNPL Credit Risk &amp; Profit Engine</div>
+    <div class="brand">02 · Indonesian BNPL Credit Risk &amp; Profit Engine</div>
     <div class="navlinks">
       <a href="#summary">Summary</a>
       <a href="#economics">Profit &amp; NPL</a>
@@ -1002,43 +1116,43 @@ def generate_html_report(
 
     <div class="decision-banner">
       <div>
-        <span class="verdict-pill pill-approve">POLICY OPTIMUM: PD &lt; {econ['optimal_threshold']:.2f}</span>
-        <strong style="margin-left: 0.65rem;">OOT Net Profit {format_idr(opt_row['expected_net_profit_idr'])}</strong>
-        <span style="color: #475569; margin-left: 0.45rem;">
-          (+{format_idr(econ['incremental_profit_vs_naive_idr'])} vs. naive 0.50 cutoff | Approved NPL {opt_row['approved_npl_rate'] * 100:.2f}% under {econ['max_npl_cap'] * 100:.1f}% cap)
+        <span class="verdict-pill pill-approve">Policy optimum · PD &lt; {econ['optimal_threshold']:.2f}</span>
+        <strong style="margin-left: 0.65rem;">OOT Net Profit <span class="mono">{format_idr(opt_row['expected_net_profit_idr'])}</span></strong>
+        <span style="color: var(--muted); margin-left: 0.45rem;">
+          (<span class="mono">+{format_idr(econ['incremental_profit_vs_naive_idr'])}</span> vs. naive <span class="mono">0.50</span> cutoff · Approved NPL <span class="mono">{opt_row['approved_npl_rate'] * 100:.2f}%</span> under <span class="mono">{econ['max_npl_cap'] * 100:.1f}%</span> cap)
         </span>
       </div>
       <div>
-        Approval Rate: <strong>{opt_row['approval_rate'] * 100:.1f}%</strong> |
-        Break-Even PD: <strong>{econ['breakeven_pd'] * 100:.1f}%</strong>
+        Approval Rate: <strong class="mono">{opt_row['approval_rate'] * 100:.1f}%</strong> ·
+        Break-Even PD: <strong class="mono">{econ['breakeven_pd'] * 100:.1f}%</strong>
       </div>
     </div>
 
-    <div class="kpi-grid">
-      <div class="card">
+    <div class="kpi-strip">
+      <div class="kpi-cell">
         <div class="kpi-label">Clean Portfolio</div>
         <div class="kpi-value">{ov['clean_applications']:,}</div>
-        <div class="kpi-sub">{ov['unique_borrowers']:,} borrowers | Mean {format_idr(ov['avg_principal_idr'])}</div>
+        <div class="kpi-sub"><span class="mono">{ov['unique_borrowers']:,}</span> borrowers · Mean <span class="mono">{format_idr(ov['avg_principal_idr'])}</span></div>
       </div>
-      <div class="card">
+      <div class="kpi-cell">
         <div class="kpi-label">OOT Holdout Split</div>
         <div class="kpi-value">{split['oot_test_rows']:,}</div>
-        <div class="kpi-sub">{split['oot_unseen_new_borrowers']:,} unseen new borrowers (100% disjoint)</div>
+        <div class="kpi-sub"><span class="mono">{split['oot_unseen_new_borrowers']:,}</span> unseen new borrowers (disjoint)</div>
       </div>
-      <div class="card">
+      <div class="kpi-cell">
         <div class="kpi-label">Calibrated OOT AUC</div>
         <div class="kpi-value">{cal_oot['roc_auc']:.4f}</div>
-        <div class="kpi-sub">PR-AUC {cal_oot['pr_auc']:.4f} | NLL {cal_oot['nll']:.4f}</div>
+        <div class="kpi-sub">PR-AUC <span class="mono">{cal_oot['pr_auc']:.4f}</span> · NLL <span class="mono">{cal_oot['nll']:.4f}</span></div>
       </div>
-      <div class="card">
+      <div class="kpi-cell">
         <div class="kpi-label">Optimal Net Profit</div>
         <div class="kpi-value">{format_idr(opt_row['expected_net_profit_idr'])}</div>
-        <div class="kpi-sub">+{format_idr(econ['incremental_profit_vs_naive_idr'])} vs. naive 0.50 ({format_idr(naive_row['expected_net_profit_idr'])})</div>
+        <div class="kpi-sub"><span class="mono">+{format_idr(econ['incremental_profit_vs_naive_idr'])}</span> vs. naive <span class="mono">0.50</span> (<span class="mono">{format_idr(naive_row['expected_net_profit_idr'])}</span>)</div>
       </div>
-      <div class="card">
+      <div class="kpi-cell">
         <div class="kpi-label">Approved 90+ DPD</div>
         <div class="kpi-value">{opt_row['approved_npl_rate'] * 100:.2f}%</div>
-        <div class="kpi-sub">-{econ['npl_reduction_pp']:.2f} pp vs. naive 0.50 ({naive_row['approved_npl_rate'] * 100:.2f}%)</div>
+        <div class="kpi-sub"><span class="mono">-{econ['npl_reduction_pp']:.2f} pp</span> vs. naive <span class="mono">0.50</span> (<span class="mono">{naive_row['approved_npl_rate'] * 100:.2f}%</span>)</div>
       </div>
     </div>
   </section>
@@ -1154,15 +1268,15 @@ def generate_html_report(
 def _configure_matplotlib() -> None:
     plt.rcParams.update(
         {
-            "figure.facecolor": "#FFFFFF",
-            "axes.facecolor": "#FFFFFF",
-            "axes.edgecolor": "#CBD5E1",
-            "axes.labelcolor": "#0F172A",
-            "axes.titlecolor": "#0F172A",
-            "xtick.color": "#334155",
-            "ytick.color": "#334155",
-            "grid.color": "#E2E8F0",
-            "text.color": "#0F172A",
+            "figure.facecolor": BG_PAPER,
+            "axes.facecolor": SURFACE,
+            "axes.edgecolor": RULE_DARK,
+            "axes.labelcolor": INK,
+            "axes.titlecolor": INK,
+            "xtick.color": MUTED,
+            "ytick.color": MUTED,
+            "grid.color": GRID,
+            "text.color": INK,
             "font.family": "sans-serif",
             "font.size": 10,
         }
@@ -1175,7 +1289,7 @@ def export_static_pngs(
     dossiers: List[Dict[str, Any]],
     assets_dir: Path = DEFAULT_ASSETS_DIR,
 ) -> Dict[str, Path]:
-    """Export 4 high-DPI Swiss-styled Matplotlib figures into assets/ for README embedding."""
+    """Export 4 high-DPI Swiss-editorial Matplotlib figures into assets/ for README embedding."""
     _configure_matplotlib()
     assets_dir = Path(assets_dir)
     assets_dir.mkdir(parents=True, exist_ok=True)
@@ -1187,101 +1301,101 @@ def export_static_pngs(
     max_npl_pct = float(econ["max_npl_cap"]) * 100.0
 
     # 1. profit_npl_curve.png
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.8), dpi=220)
-    ax1.plot(curve_df["threshold"], curve_df["expected_net_profit_idr"] / 1e9, color="#0F172A", lw=2.4, label="Expected Net Profit")
-    ax1.axvline(opt_t, color="#059669", ls="--", lw=1.6, label=f"Optimal t*={opt_t:.2f}")
-    ax1.axvline(0.50, color="#DC2626", ls="--", lw=1.6, label="Naive t=0.50")
-    ax1.scatter([opt_t], [opt_profit_m], color="#059669", zorder=5, s=55)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.8), dpi=220, facecolor=BG_PAPER)
+    ax1.plot(curve_df["threshold"], curve_df["expected_net_profit_idr"] / 1e9, color=INK, lw=2.3, label="Expected Net Profit")
+    ax1.axvline(opt_t, color=PINE, ls="--", lw=1.6, label=f"Optimal t*={opt_t:.2f}")
+    ax1.axvline(0.50, color=OXIDE, ls="--", lw=1.6, label="Naive t=0.50")
+    ax1.scatter([opt_t], [opt_profit_m], color=PINE, zorder=5, s=52)
     ax1.set_title("Expected Net Portfolio Profit (Rp Miliar) vs. PD Cutoff", fontweight="bold", pad=10)
     ax1.set_xlabel("PD Approval Cutoff (Approve if PD < t)")
     ax1.set_ylabel("Expected Net Profit (Rp Miliar)")
-    ax1.grid(True, alpha=0.8)
+    ax1.grid(True, alpha=0.85)
     ax1.spines[["top", "right"]].set_visible(False)
-    ax1.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.5)
+    ax1.legend(frameon=True, facecolor=SURFACE, edgecolor=RULE, fontsize=8.5)
 
-    ax2.plot(curve_df["threshold"], curve_df["approval_rate"] * 100.0, color="#2563EB", lw=2.3, label="Approval Rate (%)")
+    ax2.plot(curve_df["threshold"], curve_df["approval_rate"] * 100.0, color=STEEL, lw=2.2, label="Approval Rate (%)")
     ax2.set_xlabel("PD Approval Cutoff (t)")
-    ax2.set_ylabel("Approval Rate (%)", color="#2563EB")
-    ax2.tick_params(axis="y", labelcolor="#2563EB")
-    ax2.grid(True, alpha=0.8)
+    ax2.set_ylabel("Approval Rate (%)", color=STEEL)
+    ax2.tick_params(axis="y", labelcolor=STEEL)
+    ax2.grid(True, alpha=0.85)
     ax2.spines["top"].set_visible(False)
 
     ax2_r = ax2.twinx()
-    ax2_r.plot(curve_df["threshold"], curve_df["approved_npl_rate"] * 100.0, color="#DC2626", lw=2.3, label="Approved 90+ DPD (%)")
-    ax2_r.axhline(max_npl_pct, color="#D97706", ls=":", lw=1.8, label=f"NPL Cap ({max_npl_pct:.1f}%)")
-    ax2_r.set_ylabel("Approved 90+ DPD Rate (%)", color="#DC2626")
-    ax2_r.tick_params(axis="y", labelcolor="#DC2626")
+    ax2_r.plot(curve_df["threshold"], curve_df["approved_npl_rate"] * 100.0, color=OXIDE, lw=2.2, label="Approved 90+ DPD (%)")
+    ax2_r.axhline(max_npl_pct, color=OCHRE, ls=":", lw=1.8, label=f"NPL Cap ({max_npl_pct:.1f}%)")
+    ax2_r.set_ylabel("Approved 90+ DPD Rate (%)", color=OXIDE)
+    ax2_r.tick_params(axis="y", labelcolor=OXIDE)
     ax2_r.spines["top"].set_visible(False)
     ax2.set_title("Approval Volume vs. Approved 90+ DPD Trade-Off", fontweight="bold", pad=10)
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.5)
+    ax2.legend(h1 + h2, l1 + l2, loc="lower right", frameon=True, facecolor=SURFACE, edgecolor=RULE, fontsize=8.5)
 
     fig.tight_layout(pad=1.6)
     p_profit = assets_dir / "profit_npl_curve.png"
-    fig.savefig(p_profit, dpi=220)
+    fig.savefig(p_profit, dpi=220, facecolor=BG_PAPER)
     plt.close(fig)
 
     # 2. calibration_discrimination.png
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15.0, 4.6), dpi=220)
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15.0, 4.6), dpi=220, facecolor=BG_PAPER)
     palette = {
-        "Logistic Regression": "#64748B",
-        "XGBoost (Uncalibrated)": "#DC2626",
-        "XGBoost (Calibrated)": "#059669",
+        "Logistic Regression": STONE,
+        "XGBoost (Uncalibrated)": OXIDE,
+        "XGBoost (Calibrated)": PINE,
     }
-    ax1.plot([0, 1], [0, 1], ls="--", color="#94A3B8", lw=1.4, label="Perfect (y = x)")
+    ax1.plot([0, 1], [0, 1], ls="--", color=RULE_DARK, lw=1.4, label="Perfect (y = x)")
     for name, rel_df in artifacts["reliability_curves"].items():
         ax1.plot(rel_df["mean_pred_pd"], rel_df["observed_default_rate"], marker="o", ms=4.5, lw=2.0, color=palette[name], label=name)
     ax1.set_title("OOT Calibration Reliability", fontweight="bold", pad=10)
     ax1.set_xlabel("Mean Predicted PD")
     ax1.set_ylabel("Observed 90+ DPD Rate")
-    ax1.grid(True, alpha=0.8)
+    ax1.grid(True, alpha=0.85)
     ax1.spines[["top", "right"]].set_visible(False)
-    ax1.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8)
+    ax1.legend(frameon=True, facecolor=SURFACE, edgecolor=RULE, fontsize=8)
 
-    ax2.plot([0, 1], [0, 1], ls="--", color="#94A3B8", lw=1.4, label="Random")
+    ax2.plot([0, 1], [0, 1], ls="--", color=RULE_DARK, lw=1.4, label="Random")
     for name, cdata in artifacts["discrimination_curves"].items():
         ax2.plot(cdata["fpr"], cdata["tpr"], lw=2.0, color=palette[name], label=name)
     ax2.set_title("OOT ROC Curve", fontweight="bold", pad=10)
     ax2.set_xlabel("False Positive Rate")
     ax2.set_ylabel("True Positive Rate")
-    ax2.grid(True, alpha=0.8)
+    ax2.grid(True, alpha=0.85)
     ax2.spines[["top", "right"]].set_visible(False)
-    ax2.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8)
+    ax2.legend(loc="lower right", frameon=True, facecolor=SURFACE, edgecolor=RULE, fontsize=8)
 
     for name, cdata in artifacts["discrimination_curves"].items():
         ax3.plot(cdata["recall"], cdata["precision"], lw=2.0, color=palette[name], label=name)
     ax3.set_title("OOT Precision-Recall Curve", fontweight="bold", pad=10)
     ax3.set_xlabel("Recall")
     ax3.set_ylabel("Precision")
-    ax3.grid(True, alpha=0.8)
+    ax3.grid(True, alpha=0.85)
     ax3.spines[["top", "right"]].set_visible(False)
-    ax3.legend(loc="upper right", frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8)
+    ax3.legend(loc="upper right", frameon=True, facecolor=SURFACE, edgecolor=RULE, fontsize=8)
 
     fig.tight_layout(pad=1.5)
     p_cal = assets_dir / "calibration_discrimination.png"
-    fig.savefig(p_cal, dpi=220)
+    fig.savefig(p_cal, dpi=220, facecolor=BG_PAPER)
     plt.close(fig)
 
     # 3. slice_audit_and_shap.png
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 4.8), dpi=220)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 4.8), dpi=220, facecolor=BG_PAPER)
     slice_df = artifacts["slice_audit_df"]
     sub_slices = slice_df[slice_df["slice_dimension"].isin(["city_tier", "new_vs_repeat_borrower"])].copy()
     x_pos = np.arange(len(sub_slices))
     w = 0.36
-    ax1.bar(x_pos - w / 2, sub_slices["mean_pred_pd"] * 100.0, width=w, color="#0F172A", label="Predicted Mean PD (%)")
-    ax1.bar(x_pos + w / 2, sub_slices["actual_default_rate"] * 100.0, width=w, color="#059669", label="Observed 90+ DPD (%)")
+    ax1.bar(x_pos - w / 2, sub_slices["mean_pred_pd"] * 100.0, width=w, color=INK, label="Predicted Mean PD (%)")
+    ax1.bar(x_pos + w / 2, sub_slices["actual_default_rate"] * 100.0, width=w, color=PINE, label="Observed 90+ DPD (%)")
     ax1.set_xticks(x_pos)
     ax1.set_xticklabels(sub_slices["slice_value"], rotation=18, ha="right", fontsize=8.5)
     ax1.set_ylabel("Default / PD Rate (%)")
     ax1.set_title("OOT Subgroup Calibration: City Tier & Borrower History", fontweight="bold", pad=10)
-    ax1.grid(True, axis="y", alpha=0.8)
+    ax1.grid(True, axis="y", alpha=0.85)
     ax1.spines[["top", "right"]].set_visible(False)
-    ax1.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0", fontsize=8.5)
+    ax1.legend(frameon=True, facecolor=SURFACE, edgecolor=RULE, fontsize=8.5)
 
     top_shap = artifacts["global_shap_df"].head(10).iloc[::-1]
     y_pos = np.arange(len(top_shap))
-    ax2.barh(y_pos, top_shap["mean_abs_shap"], color="#0F172A", height=0.65)
+    ax2.barh(y_pos, top_shap["mean_abs_shap"], color=INK, height=0.65)
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(top_shap["label"], fontsize=8.5)
     ax2.set_xlabel("Mean |SHAP Value| (Log-Odds)")
@@ -1289,51 +1403,52 @@ def export_static_pngs(
     max_s = float(top_shap["mean_abs_shap"].max())
     ax2.set_xlim(0, max_s * 1.18)
     for idx_b, val in enumerate(top_shap["mean_abs_shap"]):
-        ax2.text(val + max_s * 0.02, idx_b, f"{val:.3f}", va="center", fontsize=8, color="#334155")
-    ax2.grid(True, axis="x", alpha=0.8)
+        ax2.text(val + max_s * 0.02, idx_b, f"{val:.3f}", va="center", fontsize=8, color=MUTED)
+    ax2.grid(True, axis="x", alpha=0.85)
     ax2.spines[["top", "right"]].set_visible(False)
 
     fig.tight_layout(pad=1.6)
     p_slice = assets_dir / "slice_audit_and_shap.png"
-    fig.savefig(p_slice, dpi=220)
+    fig.savefig(p_slice, dpi=220, facecolor=BG_PAPER)
     plt.close(fig)
 
     # 4. applicant_dossiers_shap.png
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.9), dpi=220)
-    verdict_colors = {"APPROVE": "#059669", "MANUAL REVIEW": "#D97706", "REJECT": "#DC2626"}
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.9), dpi=220, facecolor=BG_PAPER)
+    verdict_colors = {"APPROVE": PINE, "MANUAL REVIEW": OCHRE, "REJECT": OXIDE}
     for ax, d in zip(axes, dossiers):
         rdf = pd.DataFrame(d["reasons"]).iloc[::-1]
         vals = rdf["shap_log_odds"].to_numpy(dtype=float)
         labels = rdf["label"].tolist()
-        colors = ["#DC2626" if v > 0 else "#059669" for v in vals]
+        colors = [OXIDE if v > 0 else PINE for v in vals]
         y_idx = np.arange(len(vals))
         max_abs = max(float(np.max(np.abs(vals))), 0.25)
 
         ax.barh(y_idx, vals, color=colors, height=0.62)
-        ax.axvline(0.0, color="#64748B", lw=1.0)
+        ax.axvline(0.0, color=MUTED, lw=1.0)
         ax.set_yticks(y_idx)
         ax.set_yticklabels(labels, fontsize=8)
-        ax.set_xlim(-max_abs * 1.42, max_abs * 1.42)
+        ax.set_xlim(-max_abs * 1.44, max_abs * 1.44)
         for i_bar, v in enumerate(vals):
             offset = max_abs * 0.05 if v >= 0 else -max_abs * 0.05
             ha = "left" if v >= 0 else "right"
-            ax.text(v + offset, i_bar, f"{v:+.2f}", va="center", ha=ha, fontsize=7.8, color="#0F172A")
+            ax.text(v + offset, i_bar, f"{v:+.2f}", va="center", ha=ha, fontsize=7.8, color=INK)
 
         v_color = verdict_colors[d["verdict"]]
+        v_label = VERDICT_DISPLAY[d["verdict"]]
         ax.set_title(
-            f"{d['title']}\nPD: {d['pd_score'] * 100:.2f}% | {d['verdict']} | P&L: {format_idr(d['expected_pnl_idr'])}",
+            f"{d['title']}\nPD: {d['pd_score'] * 100:.2f}% | {v_label} | P&L: {format_idr(d['expected_pnl_idr'])}",
             fontsize=9.2,
             fontweight="bold",
             color=v_color,
             pad=10,
         )
         ax.set_xlabel("SHAP Log-Odds (+ Risk, - Mitigant)", fontsize=8.5)
-        ax.grid(True, axis="x", alpha=0.75)
+        ax.grid(True, axis="x", alpha=0.8)
         ax.spines[["top", "right"]].set_visible(False)
 
     fig.tight_layout(pad=1.5)
     p_dossiers = assets_dir / "applicant_dossiers_shap.png"
-    fig.savefig(p_dossiers, dpi=220)
+    fig.savefig(p_dossiers, dpi=220, facecolor=BG_PAPER)
     plt.close(fig)
 
     return {

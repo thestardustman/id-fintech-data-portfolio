@@ -80,3 +80,5 @@ Desktop.ini
 .idea/
 *.swp
 *.swo
+.hypothesis/
+*.joblib
